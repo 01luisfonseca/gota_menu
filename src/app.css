@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0f1411);
+  --ink: light-dark(#17201a, #e8eee9);
+  --mute: light-dark(#56635a, #9fb0a4);
+  --field: light-dark(#1d4a2c, #132c1c);
+  --field-ink: #f3f7ef;
+  --field-mute: #cfe0c8;
+  --card: light-dark(#ffffff, #18231c);
+  --soft: light-dark(#eef5e2, #1b2a20);
+  --line: light-dark(#d9e3d2, #2b3b30);
+  --acc: #ff7a2f;
+  --acc-ink: #1a0f06;
+  --good: light-dark(#1d4a2c, #9ed39a);
+  --warn: light-dark(#b35400, #ffb27a);
+  --bad: light-dark(#b3261e, #ff8a80);
+  --body: "Inter Variable", system-ui, sans-serif;
+  --display: "Outfit Variable", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--body);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  line-height: 1.05;
+  margin: 0;
+  font-weight: 700;
+}
+
+.band {
+  padding: clamp(28px, 4vw, 56px) max(5vw, 16px);
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
