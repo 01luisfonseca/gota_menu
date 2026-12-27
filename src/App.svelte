@@ -1,19 +1,32 @@
 <script lang="ts">
   import Guia from "./lib/Guia.svelte";
-  import Mercado from "./lib/Mercado.svelte";
-  import MenuSemanal from "./lib/MenuSemanal.svelte";
-  import { posicionInicial } from "./lib/formato";
-  import { SEMANAS } from "./lib/menu";
+  import Menus from "./lib/Menus.svelte";
+  import type { Semana } from "./lib/menu";
 
-  const hoy = new Date();
-  const inicial = posicionInicial(SEMANAS, hoy);
+  async function cargar(): Promise<Semana[]> {
+    const respuesta = await fetch("/api/semanas");
+    if (!respuesta.ok) throw new Error(`Respuesta ${respuesta.status}`);
+    return respuesta.json();
+  }
 
-  let semana = $state(inicial.semana);
+  let carga = $state(cargar());
 </script>
 
-<MenuSemanal semanas={SEMANAS} {hoy} diaInicial={inicial.dia} bind:semana />
 <main>
-  <Mercado semana={SEMANAS[semana]} />
+  {#await carga}
+    <p class="aviso" role="status">Cargando el menú…</p>
+  {:then semanas}
+    {#if semanas.length > 0}
+      <Menus {semanas} />
+    {:else}
+      <p class="aviso">Todavía no hay menús publicados.</p>
+    {/if}
+  {:catch}
+    <div class="aviso" role="alert">
+      <p>No se pudo cargar el menú. Espera un minuto y vuelve a intentarlo.</p>
+      <button onclick={() => (carga = cargar())}>Reintentar</button>
+    </div>
+  {/await}
   <Guia />
 </main>
 <footer>
@@ -22,6 +35,18 @@
 </footer>
 
 <style>
+  .aviso {
+    margin: 0;
+    padding: 72px max(5vw, 16px);
+    text-align: center;
+  }
+  .aviso button {
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--soft);
+  }
   footer {
     padding: 20px max(5vw, 16px) 32px;
     color: var(--mute);
