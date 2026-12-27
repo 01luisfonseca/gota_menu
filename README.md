@@ -19,7 +19,7 @@ npm run build       # genera dist/
 ## Base de datos
 
 - La colección `semanas` tiene un documento por semana, con el lunes en que empieza como id (`2026-12-28`).
-- `firestore.rules` cierra el acceso directo. La página lee por la función `semanas`, en `/api/semanas`, que solo responde a GET y admite 30 consultas por minuto de cada IP.
+- `firestore.rules` cierra el acceso directo. La página lee por la función `semanas`, en `/api/semanas`, que solo responde a GET y admite 30 consultas por minuto de cada IP. Quien llame directo a la función con una IP inventada queda en 300 por minuto.
 - El límite está en una función porque las reglas de Firestore no conocen la IP de quien consulta. Las funciones necesitan el plan Blaze de Firebase.
 
 ## Publicar una semana nueva

@@ -1,5 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import { crearLimite, ipVisitante } from "./limite";
+import { crearLimite, leerIps } from "./limite";
 
 it("frena solo a la IP que pasa el tope, hasta la siguiente ventana", () => {
   const limite = crearLimite(2, 60_000);
@@ -11,8 +11,15 @@ it("frena solo a la IP que pasa el tope, hasta la siguiente ventana", () => {
 });
 
 it("ignora las IP que el visitante agrega al comienzo", () => {
-  expect(ipVisitante("9.9.9.9, 1.1.1.1", 0)).toBe("1.1.1.1");
-  expect(ipVisitante("9.9.9.9, 1.1.1.1, 2.2.2.2", 1)).toBe("1.1.1.1");
-  expect(ipVisitante("1.1.1.1", 1)).toBe("1.1.1.1");
-  expect(ipVisitante(undefined, 1)).toBe("desconocida");
+  expect(leerIps("9.9.9.9, 1.1.1.1, 2.2.2.2", 1)).toEqual({
+    visitante: "1.1.1.1",
+    conexion: "2.2.2.2",
+  });
+  expect(leerIps("1.1.1.1", 1)).toEqual({ visitante: "1.1.1.1", conexion: "1.1.1.1" });
+  expect(leerIps(undefined, 1).visitante).toBe("desconocida");
+});
+
+it("la conexión no cambia aunque una llamada directa invente la IP del visitante", () => {
+  const conexiones = ["9.9.9.1, 1.1.1.1", "9.9.9.2, 1.1.1.1"].map((c) => leerIps(c, 1).conexion);
+  expect(conexiones).toEqual(["1.1.1.1", "1.1.1.1"]);
 });

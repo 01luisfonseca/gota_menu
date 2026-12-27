@@ -16,11 +16,13 @@ export function crearLimite(maximo: number, ventanaMs: number) {
 }
 
 /**
- * IP del visitante según X-Forwarded-For. Cada proxy agrega al final la IP que
- * se conectó a él, y lo que está antes lo puede inventar quien consulta. Por eso
- * se cuenta desde el final, saltando los proxies propios.
+ * IP de quien consulta según X-Forwarded-For. Cada proxy agrega al final la IP
+ * que se conectó a él, y lo que está antes lo puede inventar quien consulta.
+ * `conexion` es siempre real: Hosting, o quien llama directo a la función.
+ * `visitante` salta los proxies propios, y solo es real si se pasó por ellos.
  */
-export function ipVisitante(cabecera: string | undefined, proxies: number): string {
+export function leerIps(cabecera: string | undefined, proxies: number) {
   const ips = (cabecera ?? "").split(",").map((ip) => ip.trim());
-  return ips.at(-1 - proxies) || ips.at(-1) || "desconocida";
+  const conexion = ips.at(-1) || "desconocida";
+  return { visitante: ips.at(-1 - proxies) || conexion, conexion };
 }
