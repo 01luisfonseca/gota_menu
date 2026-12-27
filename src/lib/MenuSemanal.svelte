@@ -34,6 +34,8 @@
   let pista: HTMLElement;
   let botones: HTMLElement;
   let espera: ReturnType<typeof setTimeout> | undefined;
+  // Verdadero mientras la pista se mueve por un botón y no por un gesto.
+  let automatico = false;
 
   const actual = $derived(semanas[semana]);
   const fechas = $derived(DIAS.map((_, i) => sumarDias(leerFecha(actual.inicio), i)));
@@ -52,6 +54,7 @@
   function ubicar(suave: boolean) {
     const behavior =
       suave && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant";
+    automatico = true;
     pista.scrollTo({ left: dia * (pista.clientWidth + SEPARACION), behavior });
     const boton = botones.children[dia] as HTMLElement;
     botones.scrollTo({
@@ -80,12 +83,15 @@
     else irADia(nuevo);
   }
 
-  // Al deslizar con el dedo, el día activo es el que queda a la vista.
+  // Al deslizar con el dedo, el día activo es el que queda a la vista. Si el movimiento
+  // venía de un botón y se detuvo antes de llegar, se retoma hacia el día elegido.
   function alDeslizar() {
     clearTimeout(espera);
     espera = setTimeout(() => {
       const visible = Math.round(pista.scrollLeft / (pista.clientWidth + SEPARACION));
-      if (visible !== dia) irADia(visible);
+      if (visible === dia) automatico = false;
+      else if (automatico) ubicar(true);
+      else irADia(visible);
     }, 90);
   }
 
@@ -158,6 +164,8 @@
       aria-label="Menú por día"
       bind:this={pista}
       onscroll={alDeslizar}
+      onwheel={() => (automatico = false)}
+      onpointerdown={() => (automatico = false)}
     >
       {#each actual.dias as menu, i (i)}
         <article aria-label="{DIAS[i]} {fechas[i].getDate()}" inert={i !== dia}>
