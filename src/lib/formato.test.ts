@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  cantidadPara,
-  diaDeSemana,
-  leerFecha,
-  posicionInicial,
-  rangoSemana,
-  semanaRelativa,
-} from "./formato";
-import { SEMANAS } from "./menu";
+import { cantidadPara, posicionInicial, rangoSemana, semanaRelativa } from "./formato";
 
 const semanas = [{ inicio: "2026-12-28" }, { inicio: "2027-01-04" }, { inicio: "2027-01-18" }];
 
@@ -44,23 +36,5 @@ describe("cantidades", () => {
     expect(cantidadPara(arepas, 1)).toBe("1 paquete");
     expect(cantidadPara(arepas, 2)).toBe("2 paquetes");
     expect(cantidadPara({ nombre: "Brócoli" }, 4)).toBe("al gusto");
-  });
-});
-
-describe("semanas publicadas", () => {
-  it("empiezan en lunes, tienen siete días y van en orden", () => {
-    for (const semana of SEMANAS) {
-      expect(diaDeSemana(leerFecha(semana.inicio))).toBe(0);
-      expect(semana.dias).toHaveLength(7);
-    }
-    const inicios = SEMANAS.map((s) => s.inicio);
-    expect(inicios).toEqual([...new Set(inicios)].sort());
-  });
-
-  it("no repiten productos, porque el nombre identifica cada casilla", () => {
-    for (const semana of SEMANAS) {
-      const nombres = semana.mercado.flatMap((g) => g.productos.map((p) => p.nombre));
-      expect(new Set(nombres).size).toBe(nombres.length);
-    }
   });
 });

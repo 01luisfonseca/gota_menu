@@ -17,10 +17,21 @@ jobs:
         with:
           node-version: "24"
           cache: true
+      - run: npm --prefix functions ci
       - run: vp check
       - run: vp run check
       - run: vp test run
       - run: vp build
+      - name: Entrar a Google Cloud
+        if: github.event_name == 'push' && vars.FIREBASE_PROJECT_ID != ''
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Publicar las semanas en Firestore
+        if: github.event_name == 'push' && vars.FIREBASE_PROJECT_ID != ''
+        run: npm run semanas
+        env:
+          GOOGLE_CLOUD_PROJECT: ${{ vars.FIREBASE_PROJECT_ID }}
       - name: Publicar en Firebase Hosting
         if: github.event_name == 'push' && vars.FIREBASE_PROJECT_ID != ''
         uses: FirebaseExtended/action-hosting-deploy@v0.12.0
