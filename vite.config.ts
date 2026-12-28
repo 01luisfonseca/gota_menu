@@ -11,5 +11,7 @@ export default defineConfig({
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     options: { typeAware: true, typeCheck: true },
   },
+  // En desarrollo, la API la sirven los emuladores de Firebase.
+  server: { proxy: { "/api": "http://127.0.0.1:5005" } },
   plugins: lazyPlugins(() => [svelte()]),
 });

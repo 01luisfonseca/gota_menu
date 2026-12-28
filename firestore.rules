@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Nadie entra directo a la base: la página lee por la función `semanas`
+    // y las semanas se cargan con `npm run semanas`.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

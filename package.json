@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
+    "dev": "npm --prefix functions run build && npx -y firebase-tools@16 emulators:exec --project demo-gota-menu \"npm run semanas && vp dev\"",
     "build": "vp build",
     "preview": "vp preview",
-    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
-    "test": "vp test run"
+    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json && tsc -p functions",
+    "test": "vp test run",
+    "semanas": "node scripts/publicar-semanas.ts"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^6.0.1",
@@ -16,6 +17,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.12",
+    "firebase-admin": "^14.7.0",
     "svelte": "^5.62.0",
     "svelte-check": "^4.8.1",
     "typescript": "~6.0.3",

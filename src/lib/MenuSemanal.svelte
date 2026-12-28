@@ -11,7 +11,7 @@
     semanaRelativa,
     sumarDias,
   } from "./formato";
-  import { FESTIVOS, type Semana } from "./menu";
+  import type { Semana } from "./menu";
 
   interface Props {
     semanas: Semana[];
@@ -46,8 +46,7 @@
     return aISO(fecha) === aISO(hoy);
   }
 
-  function fechaLarga(fecha: Date) {
-    const festivo = FESTIVOS[aISO(fecha)];
+  function fechaLarga(fecha: Date, festivo?: string) {
     return `${fecha.getDate()} de ${nombreMes(fecha)}${festivo ? ` · ${festivo}` : ""}`;
   }
 
@@ -68,7 +67,7 @@
     ubicar(true);
   }
 
-  async function irASemana(nueva: number, nuevoDia?: number) {
+  export async function irASemana(nueva: number, nuevoDia?: number) {
     semana = nueva;
     dia = nuevoDia ?? (fechas.some(esHoy) ? diaDeSemana(hoy) : 0);
     await tick();
@@ -171,7 +170,7 @@
         <article aria-label="{DIAS[i]} {fechas[i].getDate()}" inert={i !== dia}>
           <h2>
             {DIAS[i]}
-            <span>{fechaLarga(fechas[i])}</span>
+            <span>{fechaLarga(fechas[i], menu.festivo)}</span>
             {#if esHoy(fechas[i])}<small>Hoy</small>{/if}
           </h2>
           {#if menu.nota}<p class="nota-dia">{menu.nota}</p>{/if}
